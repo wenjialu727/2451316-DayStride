@@ -1,0 +1,33 @@
+schema: spec-driven
+
+# Project context — shown to AI when creating artifacts.
+context: |
+  Product: DayStride (日拱) — an iOS app for college students preparing for
+  postgraduate entrance exams. It is an AI self-discipline companion: plan
+  habit units (subject / time-slot / intensity), check in daily (text + photo),
+  auto-classify check-ins, compute completion, and offer companion dialogue
+  plus weekly review with adaptive plan tuning.
+
+  Tech stack: Swift 6, iOS 17+, macOS 14+, SwiftUI + MVVM. The domain lives in
+  a SwiftPM package `DayStrideCore` (models + pure logic) so it can be built
+  and unit-tested in CI without the iOS app target. Later batches add the app
+  target, the camera / image pipeline, a CoreML classifier, an MLX / Cloud
+  companion layer, and an AR plan ring.
+
+  Environment: development happens on Windows without a Swift toolchain or
+  Xcode. Never run `swift build`, `swift test`, or `xcodebuild` locally; those
+  run on GitHub Actions (runner `xcode-27`). Locally only npm / npx / openspec /
+  git are used. github.com:443 is blocked from this machine; pushes go through
+  scripts/push_via_api.py and are executed by the assistant only.
+
+  Artifact language: OpenSpec artifacts (proposal / tasks / design / specs) are
+  written in Chinese prose, but each spec MUST use an English title and express
+  requirements with the keywords SHALL / MUST (and their negations) per RFC 2119
+  style. No emoji anywhere in the repo; code identifiers are English; docs are
+  in Chinese except README / AGENTS (English).
+
+  Conventions: conventional commits (English), one batch one commit, precise
+  `git add` (never `git add -A`). TRAE must not push, must not modify
+  `.github/workflows/**`, and must not trigger or wait for CI. Every behavior
+  change goes through an OpenSpec change folder; run
+  `npx --no-install openspec validate --all --strict` before committing.

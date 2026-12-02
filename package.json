@@ -1,0 +1,12 @@
+{
+  "name": "daystride",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OpenSpec tooling for the DayStride (日拱) iOS app.",
+  "scripts": {
+    "spec:validate": "openspec validate --all --strict"
+  },
+  "devDependencies": {
+    "@fission-ai/openspec": "1.13.2"
+  }
+}
