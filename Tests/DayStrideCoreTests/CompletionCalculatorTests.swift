@@ -40,7 +40,7 @@ final class CompletionCalculatorTests: XCTestCase {
             makeCheckIn(habitId: unitA.id, date: day),
             makeCheckIn(habitId: unitB.id, date: day)
         ]
-        XCTAssertEqual(rate(forDay: day, plannedUnits: [unitA, unitB], checkIns: checkIns), 1.0, accuracy: 1e-9)
+        XCTAssertEqual(rate(forDay: day, plannedUnits: [unitA, unitB], checkIns: checkIns), 1.0)
     }
 
     // 2. 计划 2 个单元打卡 1 个，完成度 = 0.5
@@ -49,7 +49,7 @@ final class CompletionCalculatorTests: XCTestCase {
         let unitB = makeUnit()
         let day = date(year: 2026, month: 12, day: 2)
         let checkIns = [makeCheckIn(habitId: unitA.id, date: day)]
-        XCTAssertEqual(rate(forDay: day, plannedUnits: [unitA, unitB], checkIns: checkIns), 0.5, accuracy: 1e-9)
+        XCTAssertEqual(rate(forDay: day, plannedUnits: [unitA, unitB], checkIns: checkIns), 0.5)
     }
 
     // 3. 有计划但零打卡，完成度 = 0.0
@@ -57,7 +57,7 @@ final class CompletionCalculatorTests: XCTestCase {
         let unitA = makeUnit()
         let unitB = makeUnit()
         let day = date(year: 2026, month: 12, day: 2)
-        XCTAssertEqual(rate(forDay: day, plannedUnits: [unitA, unitB], checkIns: []), 0.0, accuracy: 1e-9)
+        XCTAssertEqual(rate(forDay: day, plannedUnits: [unitA, unitB], checkIns: []), 0.0)
     }
 
     // 4. 当日无计划，返回 nil
@@ -74,7 +74,7 @@ final class CompletionCalculatorTests: XCTestCase {
         let today = date(year: 2026, month: 12, day: 2)
         let yesterday = date(year: 2026, month: 12, day: 1)
         let checkIns = [makeCheckIn(habitId: unitA.id, date: yesterday)]
-        XCTAssertEqual(rate(forDay: today, plannedUnits: [unitA], checkIns: checkIns), 0.0, accuracy: 1e-9)
+        XCTAssertEqual(rate(forDay: today, plannedUnits: [unitA], checkIns: checkIns), 0.0)
     }
 
     // 6. 同一单元当日重复打卡只计一次
@@ -85,7 +85,7 @@ final class CompletionCalculatorTests: XCTestCase {
             makeCheckIn(habitId: unitA.id, date: day),
             makeCheckIn(habitId: unitA.id, date: day)
         ]
-        XCTAssertEqual(rate(forDay: day, plannedUnits: [unitA], checkIns: checkIns), 1.0, accuracy: 1e-9)
+        XCTAssertEqual(rate(forDay: day, plannedUnits: [unitA], checkIns: checkIns), 1.0)
     }
 
     // 7. 不在计划中的 habitId 的打卡不计入
@@ -94,7 +94,7 @@ final class CompletionCalculatorTests: XCTestCase {
         let other = makeUnit()
         let day = date(year: 2026, month: 12, day: 2)
         let checkIns = [makeCheckIn(habitId: other.id, date: day)]
-        XCTAssertEqual(rate(forDay: day, plannedUnits: [unitA], checkIns: checkIns), 0.0, accuracy: 1e-9)
+        XCTAssertEqual(rate(forDay: day, plannedUnits: [unitA], checkIns: checkIns), 0.0)
     }
 
     // 15. 日历日比较跨月边界（12/31 与 1/1 视为不同日）
@@ -103,6 +103,6 @@ final class CompletionCalculatorTests: XCTestCase {
         let janFirst = date(year: 2027, month: 1, day: 1)
         let decLast = date(year: 2026, month: 12, day: 31)
         let checkIns = [makeCheckIn(habitId: unitA.id, date: decLast)]
-        XCTAssertEqual(rate(forDay: janFirst, plannedUnits: [unitA], checkIns: checkIns), 0.0, accuracy: 1e-9)
+        XCTAssertEqual(rate(forDay: janFirst, plannedUnits: [unitA], checkIns: checkIns), 0.0)
     }
 }
