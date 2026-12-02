@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  swiftpm:
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (SwiftPM)
+        if: hashFiles('Package.swift') != ''
+        run: swift build
+      - name: Test (SwiftPM)
+        if: hashFiles('Package.swift') != ''
+        run: swift test
