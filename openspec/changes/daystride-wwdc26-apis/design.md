@@ -24,6 +24,8 @@
 
 理由：导航栏收起只有在长列表上才有价值；挂到设置页（内容很短、几乎不滚动）会让特性看起来像没生效，评审时无法演示。
 
+最终命名：`content.toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)`。依据是 Xcode 27 SDK 导出与官方 API 文档的签名 `nonisolated func toolbarMinimizationBehavior(_ behavior: ToolbarMinimizationBehavior, for bars: ToolbarPlacement...) -> some View`（iOS 27.0+，支持的 placement 只有 `navigationBar`）。WWDC26 视频里写作 `toolbarMinimizeBehavior`，以 SDK 实际导出为准；CI 曾按视频名编译报「no member 'toolbarMinimizeBehavior'」。
+
 ### 4. 溢出菜单先收「生成本周默认计划」，因为设置页已有正式入口
 
 `ToolbarOverflowMenu` 里放一个 `Button("生成本周默认计划")`，调用 `environment.bootstrapDefaultPlan()`。

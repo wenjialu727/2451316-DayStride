@@ -5,7 +5,7 @@
 课程 f 项要求「至少 3 项 2026 WWDC 新特性」。iOS 27 为 SwiftUI 带来了三项直接改善本 App 体验的能力，且都能落在已有页面上、不需要改架构：
 
 - `swipeActionsContainer()`：让 `ScrollView` 里的自定义行也能轻扫，并保证全局只展开一行。陪伴页的消息气泡此前除了读没有别的操作。
-- `toolbarMinimizeBehavior(_:for:)`：向下滚动时自动收起导航栏。今日页是列表最长、最需要屏幕空间的页面。
+- `toolbarMinimizationBehavior(_:for:)`：向下滚动时自动收起导航栏。今日页是列表最长、最需要屏幕空间的页面。
 - `ToolbarOverflowMenu`：把次要动作收进工具栏溢出菜单，避免主界面按钮过多。
 
 ## What Changes

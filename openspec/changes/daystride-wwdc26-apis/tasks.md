@@ -3,7 +3,7 @@
 ## 1. 可用性封装
 
 - [x] 1.1 新增 `App/Views/AvailabilityModifiers.swift`：`SwipeActionsContainerModifier`（`content.swipeActionsContainer()`）
-- [x] 1.2 `ToolbarMinimizeModifier`（`content.toolbarMinimizeBehavior(.onScrollDown, for: .navigationBar)`）
+- [x] 1.2 `ToolbarMinimizeModifier`（`content.toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)`）
 - [x] 1.3 两个 `View` 扩展：`daystrideSwipeActionsContainer()`、`daystrideMinimizingNavigationBar()`
 
 ## 2. 陪伴页
@@ -21,7 +21,7 @@
 ## 4. 三项特性对应的 WWDC26 session
 
 - [x] 4.1 `swipeActionsContainer()`：WWDC26「What's new in SwiftUI」中的自定义行轻扫段落
-- [x] 4.2 `toolbarMinimizeBehavior(_:for:)`：同场 session 的导航栏与工具栏段落
+- [x] 4.2 `toolbarMinimizationBehavior(_:for:)`：同场 session 的导航栏与工具栏段落；修饰符名以官方 API 文档 `toolbarMinimizationBehavior(_:for:)` 为准，视频里的 `toolbarMinimizeBehavior` 是字幕写法
 - [x] 4.3 `ToolbarOverflowMenu`：同场 session 的工具栏溢出菜单段落
 
 ## 5. 验证

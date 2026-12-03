@@ -12,10 +12,13 @@ private struct SwipeActionsContainerModifier: ViewModifier {
 }
 
 /// 导航栏随下滑收起：iOS 27 起可用，低版本保持原样。
+///
+/// 修饰符名以 SDK 导出为准：WWDC26 视频里写作 `toolbarMinimizeBehavior`，
+/// SDK 实际导出为 `toolbarMinimizationBehavior`。
 private struct ToolbarMinimizeModifier: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 27.0, *) {
-            content.toolbarMinimizeBehavior(.onScrollDown, for: .navigationBar)
+            content.toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)
         } else {
             content
         }
