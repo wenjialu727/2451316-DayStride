@@ -19,6 +19,9 @@ public final class AppEnvironment {
     public private(set) var todayItems: [TodayOverviewItem] = []
     public private(set) var todayTotal: Int = 0
     public private(set) var todayCheckedIn: Int = 0
+    public private(set) var weekStats: [SubjectStat] = []
+    public private(set) var streakDays: Int = 0
+    public private(set) var weeklyReview: WeeklyReview?
 
     private struct StoreBundle {
         let checkIns: any CheckInStore
@@ -89,13 +92,36 @@ public final class AppEnvironment {
         )
     }
 
-    /// 重算今日概览与计数。
+    /// 重算今日概览与计数，并同步刷新复盘状态。
     public func refresh() {
         let today = Date()
         todayItems = service.overview(on: today)
         let count = service.recordCount(on: today)
         todayTotal = count.total
         todayCheckedIn = count.checkedIn
+        refreshReview()
+    }
+
+    /// 重算近 7 天按科目统计、连续天数与周复盘；不写 `startupNotice`。
+    public func refreshReview() {
+        let today = Date()
+        weekStats = WeekStatsBuilder.subjectStats(plans: plans, checkIns: checkIns, endingOn: today)
+        streakDays = StreakCalculator.streak(endingOn: today, checkIns: checkIns.allCheckIns())
+        weeklyReview = WeeklyReviewComposer.compose(subjectStats: weekStats, streakDays: streakDays)
+    }
+
+    /// 按周复盘建议调整今日计划强度；只改 intensity，不改科目与时段。
+    public func applySuggestedIntensityToToday() {
+        let today = Date()
+        guard let todayPlan = plans.plan(forDay: today), !todayPlan.isEmpty else {
+            startupNotice = "今天还没有计划，无法调整"
+            return
+        }
+        let adjusted = PlanAdjuster.adjust(plan: todayPlan, stats: weekStats)
+        plans.setPlan(adjusted, forDay: today)
+        refresh()
+        refreshReview()
+        startupNotice = "已按本周复盘调整今日强度"
     }
 
     /// 为某个计划单元打卡；失败时给出中文提示。

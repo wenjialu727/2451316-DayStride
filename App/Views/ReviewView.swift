@@ -1,23 +1,72 @@
+import DayStrideCore
 import SwiftUI
 
-/// 复盘：本批只展示今日进度与占位说明。
+/// 复盘：本周完成情况、复盘建议与今日强度调整入口。
 struct ReviewView: View {
     @Environment(AppEnvironment.self) private var environment
 
+    private var suggestions: [ReviewSuggestion] {
+        environment.weeklyReview?.suggestions ?? []
+    }
+
     var body: some View {
         List {
-            Section("今日进度") {
-                Text("已完成 \(environment.todayCheckedIn)/\(environment.todayTotal)")
+            Section("本周") {
+                Text(environment.weeklyReview?.headline ?? "本周还没有可复盘的计划")
+                Text("已连续打卡 \(environment.streakDays) 天")
+                    .foregroundStyle(.secondary)
+            }
+
+            Section("建议") {
+                if suggestions.isEmpty {
+                    Text("暂无建议，先按当前计划执行")
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(suggestions.indices, id: \.self) { index in
+                        suggestionRow(for: suggestions[index])
+                    }
+                }
             }
 
             Section {
-                Text("周复盘将在复盘页接入后展示")
+                Button("按建议调整今日强度") {
+                    environment.applySuggestedIntensityToToday()
+                }
+                .buttonStyle(.borderedProminent)
+                Text("只调整强度，不改科目与时段。")
+                    .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
         .navigationTitle("复盘")
         .onAppear {
             environment.refresh()
+            environment.refreshReview()
+        }
+    }
+
+    @ViewBuilder
+    private func suggestionRow(for suggestion: ReviewSuggestion) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("\(kindLabel(for: suggestion.kind)) · \(suggestion.subject ?? "整体")")
+            Text(suggestion.reason)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func kindLabel(for kind: SuggestionKind) -> String {
+        switch kind {
+        case .reduceIntensity:
+            return "下调强度"
+        case .keepSteady:
+            return "维持强度"
+        case .increaseIntensity:
+            return "提升强度"
+        case .rerouteTimeSlot:
+            return "调整时段"
+        case .maintainStreak:
+            return "保持连续"
         }
     }
 }
