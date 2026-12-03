@@ -5,6 +5,7 @@ import UIKit
 /// 今日：日期、完成进度与计划列表。
 struct TodayView: View {
     @Environment(AppEnvironment.self) private var environment
+    @Environment(\.displayScale) private var displayScale
 
     @State private var sheetUnit: HabitUnit?
     @State private var showARRing = false
@@ -121,8 +122,7 @@ struct TodayView: View {
             Spacer()
             if item.isCheckedIn {
                 if let name = item.photoFilename,
-                   let data = environment.photoData(for: name),
-                   let uiImage = UIImage(data: data) {
+                   let uiImage = environment.photoThumbnail(for: name, pointSize: 44, scale: displayScale) {
                     Image(uiImage: uiImage)
                         .resizable()
                         .scaledToFill()

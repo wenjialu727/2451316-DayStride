@@ -2,6 +2,7 @@ import CryptoKit
 import DayStrideCore
 import Foundation
 import Observation
+import UIKit
 
 /// App 组装层：解析存储、构造打卡服务与陪伴引擎，并暴露今日状态。
 @MainActor
@@ -177,6 +178,16 @@ public final class AppEnvironment {
             calendar: calendar,
             limit: limit
         )
+    }
+
+    /// 读盘 + 按目标像素解码缩略图；命中缓存时不再读盘。
+    public func photoThumbnail(for filename: String, pointSize: CGFloat, scale: CGFloat) -> UIImage? {
+        let pixelSize = ThumbnailSizing.maxPixelSize(pointSize: pointSize, scale: scale)
+        if let cached = PhotoThumbnailCache.cachedImage(for: filename, maxPixelSize: pixelSize) {
+            return cached
+        }
+        guard let data = photoData(for: filename) else { return nil }
+        return PhotoThumbnailCache.image(for: filename, data: data, maxPixelSize: pixelSize)
     }
 
     /// 为某个计划单元打卡（可带说明与照片）；失败时给出中文提示。

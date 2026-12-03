@@ -5,8 +5,10 @@ import UIKit
 /// 记录：按天倒序列出历史打卡。
 struct HistoryView: View {
     @Environment(AppEnvironment.self) private var environment
+    @Environment(\.displayScale) private var displayScale
 
     @State private var days: [CheckInHistoryDay] = []
+    @State private var selectedEntry: CheckInHistoryEntry?
 
     private static let dayFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -46,6 +48,9 @@ struct HistoryView: View {
         .task {
             days = environment.historyDays()
         }
+        .sheet(item: $selectedEntry) { entry in
+            PhotoDetailSheet(entry: entry)
+        }
     }
 
     @ViewBuilder
@@ -64,8 +69,7 @@ struct HistoryView: View {
             }
             Spacer()
             if let name = entry.photoReference,
-               let data = environment.photoData(for: name),
-               let uiImage = UIImage(data: data) {
+               let uiImage = environment.photoThumbnail(for: name, pointSize: 44, scale: displayScale) {
                 Image(uiImage: uiImage)
                     .resizable()
                     .scaledToFill()
@@ -75,6 +79,10 @@ struct HistoryView: View {
             Text(Self.timeFormatter.string(from: entry.checkedAt))
                 .font(.caption)
                 .foregroundStyle(.secondary)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            selectedEntry = entry
         }
     }
 }
