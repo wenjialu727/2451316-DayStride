@@ -21,6 +21,15 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
             }
 
+            Section("计划") {
+                Text("生成本周默认计划后，可在今日页逐项打卡。")
+                    .foregroundStyle(.secondary)
+                Button("生成本周默认计划") {
+                    environment.bootstrapDefaultPlan()
+                }
+                .buttonStyle(.borderedProminent)
+            }
+
             if let notice = environment.startupNotice {
                 Section("提示") {
                     Text(notice)

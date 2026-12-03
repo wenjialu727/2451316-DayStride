@@ -12,6 +12,7 @@ public final class AppEnvironment {
     public let photos: any PhotoStore
     public let service: CheckInService
     public let companion: CompanionEngine
+    public let bootstrapper: PlanBootstrapper
 
     /// 初始化降级时给用户看的说明，正常为 nil。
     public private(set) var startupNotice: String?
@@ -50,6 +51,7 @@ public final class AppEnvironment {
             photos: bundle.photos
         )
         self.companion = CompanionEngine(providers: [], fallback: TemplateFallbackProvider())
+        self.bootstrapper = PlanBootstrapper(plans: bundle.plans)
         self.startupNotice = notice
         refresh()
     }
@@ -111,6 +113,17 @@ public final class AppEnvironment {
             refresh()
         } catch {
             startupNotice = "打卡没有保存成功，请稍后再试"
+        }
+    }
+
+    /// 生成本周默认计划：写入成功的天数决定提示文案。
+    public func bootstrapDefaultPlan() {
+        let days = bootstrapper.bootstrap(from: Date())
+        refresh()
+        if days > 0 {
+            startupNotice = "已生成本周计划 \(days) 天"
+        } else {
+            startupNotice = "本周计划已存在，未覆盖"
         }
     }
 }
