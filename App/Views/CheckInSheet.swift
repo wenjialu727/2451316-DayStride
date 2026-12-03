@@ -15,6 +15,7 @@ struct CheckInSheet: View {
     @State private var photoData: Data?
     @State private var isLoadingPhoto = false
     @State private var photoError: String?
+    @State private var sceneText: String?
 
     var body: some View {
         Form {
@@ -44,6 +45,12 @@ struct CheckInSheet: View {
                         .scaledToFill()
                         .frame(height: 160)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
+                }
+
+                if let sceneText {
+                    Text(sceneText)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
 
                 if let photoError {
@@ -88,5 +95,12 @@ struct CheckInSheet: View {
         }
         photoData = jpeg
         photoError = nil
+
+        if let image = UIImage(data: jpeg),
+           let insight = await PhotoSceneClassifier.insight(for: image) {
+            sceneText = insight.headline
+        } else {
+            sceneText = nil
+        }
     }
 }
