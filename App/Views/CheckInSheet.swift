@@ -16,6 +16,7 @@ struct CheckInSheet: View {
     @State private var isLoadingPhoto = false
     @State private var photoError: String?
     @State private var sceneText: String?
+    @State private var showCamera = false
 
     var body: some View {
         Form {
@@ -37,6 +38,16 @@ struct CheckInSheet: View {
             Section {
                 PhotosPicker(selection: $pickerItem, matching: .images, photoLibrary: .shared()) {
                     Text(photoData == nil ? "选择打卡照片" : "重新选择照片")
+                }
+
+                if CameraCaptureView.isAvailable {
+                    Button("拍照") {
+                        showCamera = true
+                    }
+                } else {
+                    Text("当前设备没有可用相机")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
 
                 if let photoData, let uiImage = UIImage(data: photoData) {
@@ -69,6 +80,15 @@ struct CheckInSheet: View {
         .onChange(of: pickerItem) { _, newValue in
             Task { await loadPhoto(newValue) }
         }
+        .sheet(isPresented: $showCamera) {
+            CameraCaptureView(
+                onCapture: { image in
+                    showCamera = false
+                    Task { await storeCaptured(image) }
+                },
+                onCancel: { showCamera = false }
+            )
+        }
     }
 
     private func save() {
@@ -93,6 +113,21 @@ struct CheckInSheet: View {
             photoError = "照片处理失败，请换一张"
             return
         }
+        await applyPhoto(from: jpeg)
+    }
+
+    /// 相机拍到的图先转 JPEG，再走与相册相同的降采样与场景识别。
+    private func storeCaptured(_ image: UIImage) async {
+        guard let raw = image.jpegData(compressionQuality: 1.0),
+              let jpeg = ImagePayload.downscaledJPEG(from: raw) else {
+            photoError = "照片处理失败，请重拍一张"
+            return
+        }
+        await applyPhoto(from: jpeg)
+    }
+
+    /// 落定照片并识别场景：相册与相机两条来源共用。
+    private func applyPhoto(from jpeg: Data) async {
         photoData = jpeg
         photoError = nil
 
