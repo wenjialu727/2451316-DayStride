@@ -1,0 +1,35 @@
+name: DayStride
+options:
+  bundleIdPrefix: com.2451316
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+packages:
+  DayStrideCore:
+    path: .
+targets:
+  DayStride:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+    dependencies:
+      - package: DayStrideCore
+        product: DayStrideCore
+    info:
+      path: App/Info.plist
+      properties:
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        CFBundleDisplayName: 日拱
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        NSCameraUsageDescription: 用于拍摄打卡照片
+        NSPhotoLibraryUsageDescription: 用于给打卡添加照片
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.2451316.DayStride
+        SWIFT_VERSION: "6.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic

@@ -1,0 +1,143 @@
+import CryptoKit
+import DayStrideCore
+import Foundation
+import Observation
+
+/// App 组装层：解析存储、构造打卡服务与陪伴引擎，并暴露今日状态。
+@MainActor
+@Observable
+public final class AppEnvironment {
+    public let checkIns: any CheckInStore
+    public let plans: any HabitPlanStore
+    public let photos: any PhotoStore
+    public let service: CheckInService
+    public let companion: CompanionEngine
+
+    /// 初始化降级时给用户看的说明，正常为 nil。
+    public private(set) var startupNotice: String?
+    public private(set) var todayItems: [TodayOverviewItem] = []
+    public private(set) var todayTotal: Int = 0
+    public private(set) var todayCheckedIn: Int = 0
+
+    public init() {
+        let baseDirectory = FileManager.default
+            .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("DayStride", isDirectory: true)
+        try? FileManager.default.createDirectory(at: baseDirectory, withIntermediateDirectories: true)
+
+        var notice: String?
+        let resolvedCheckIns: any CheckInStore
+        let resolvedPlans: any HabitPlanStore
+        let resolvedPhotos: any PhotoStore
+
+        do {
+            resolvedCheckIns = try JSONFileCheckInStore(
+                fileURL: baseDirectory.appendingPathComponent("check-ins.json")
+            )
+            resolvedPlans = try JSONFileHabitPlanStore(
+                fileURL: baseDirectory.appendingPathComponent("plans.json")
+            )
+            resolvedPhotos = try FilePhotoStore(
+                directory: baseDirectory.appendingPathComponent("photos", isDirectory: true)
+            )
+        } catch {
+            notice = "本地存储初始化失败，本次数据仅存在内存中"
+            resolvedCheckIns = InMemoryCheckInStore()
+            resolvedPlans = InMemoryHabitPlanStore()
+            let temporaryPhotos = FileManager.default.temporaryDirectory
+                .appendingPathComponent("DayStridePhotos-\(UUID().uuidString)", isDirectory: true)
+            if let filePhotos = try? FilePhotoStore(directory: temporaryPhotos) {
+                resolvedPhotos = filePhotos
+            } else {
+                resolvedPhotos = InMemoryPhotoStore()
+            }
+        }
+
+        self.checkIns = resolvedCheckIns
+        self.plans = resolvedPlans
+        self.photos = resolvedPhotos
+        self.service = CheckInService(
+            checkIns: resolvedCheckIns,
+            plans: resolvedPlans,
+            photos: resolvedPhotos
+        )
+        self.companion = CompanionEngine(providers: [], fallback: TemplateFallbackProvider())
+        self.startupNotice = notice
+        refresh()
+    }
+
+    /// 重算今日概览与计数。
+    public func refresh() {
+        let today = Date()
+        todayItems = service.overview(on: today)
+        let count = service.recordCount(on: today)
+        todayTotal = count.total
+        todayCheckedIn = count.checkedIn
+    }
+
+    /// 为某个计划单元打卡；失败时给出中文提示。
+    public func checkIn(unitId: UUID) {
+        do {
+            _ = try service.record(
+                CheckInDraft(
+                    habitId: unitId,
+                    date: Date(),
+                    text: "完成",
+                    photoData: nil,
+                    category: nil
+                )
+            )
+            refresh()
+        } catch {
+            startupNotice = "打卡没有保存成功，请稍后再试"
+        }
+    }
+}
+
+/// 最后的兜底：全部文件存储不可用时的内存照片库。
+final class InMemoryPhotoStore: PhotoStore, @unchecked Sendable {
+    private var files: [String: Data] = [:]
+    private var records: [PhotoRecord] = []
+
+    func save(data: Data, createdAt: Date) throws -> PhotoRecord {
+        guard !data.isEmpty else { throw PhotoStoreError.emptyData }
+        let hash = Self.contentHash(data)
+        if let existing = records.first(where: { $0.contentHash == hash }) {
+            return existing
+        }
+        let filename = "\(UUID().uuidString).jpg"
+        let record = PhotoRecord(
+            filename: filename,
+            createdAt: createdAt,
+            byteSize: data.count,
+            contentHash: hash
+        )
+        files[filename] = data
+        records.append(record)
+        return record
+    }
+
+    func load(filename: String) throws -> Data {
+        guard let data = files[filename] else { throw PhotoStoreError.notFound }
+        return data
+    }
+
+    func allRecords() -> [PhotoRecord] {
+        records.sorted { lhs, rhs in
+            if lhs.createdAt != rhs.createdAt {
+                return lhs.createdAt < rhs.createdAt
+            }
+            return lhs.filename < rhs.filename
+        }
+    }
+
+    func delete(filename: String) throws {
+        guard files[filename] != nil else { throw PhotoStoreError.notFound }
+        files[filename] = nil
+        records.removeAll { $0.filename == filename }
+    }
+
+    private static func contentHash(_ data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+}

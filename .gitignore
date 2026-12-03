@@ -31,3 +31,8 @@ fastlane/screenshots/**/*.png
 # Secrets
 *.secret
 .env
+
+# XcodeGen generated artifacts
+DayStride.xcodeproj/
+App/Info.plist
+DerivedData/

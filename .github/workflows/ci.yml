@@ -30,3 +30,17 @@ jobs:
       - name: Test (SwiftPM)
         if: hashFiles('Package.swift') != ''
         run: swift test
+
+  app:
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        if: hashFiles('project.yml') != ''
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        if: hashFiles('project.yml') != ''
+        run: xcodegen generate
+      - name: Build app (iOS Simulator)
+        if: hashFiles('project.yml') != ''
+        run: xcodebuild -project DayStride.xcodeproj -scheme DayStride -destination 'generic/platform=iOS Simulator' -configuration Debug CODE_SIGNING_ALLOWED=NO build
