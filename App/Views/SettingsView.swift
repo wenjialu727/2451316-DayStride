@@ -1,8 +1,10 @@
 import SwiftUI
 
-/// 设置：版本、存储说明与降级提示。
+/// 设置：版本、存储说明、计划、云端陪伴与降级提示。
 struct SettingsView: View {
     @Environment(AppEnvironment.self) private var environment
+
+    @State private var keyDraft = ""
 
     private var versionText: String {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.1.0"
@@ -28,6 +30,28 @@ struct SettingsView: View {
                     environment.bootstrapDefaultPlan()
                 }
                 .buttonStyle(.borderedProminent)
+            }
+
+            Section("云端陪伴") {
+                Text("密钥只保存在本机钥匙串，不写入仓库与构建产物。")
+                    .foregroundStyle(.secondary)
+                SecureField("DeepSeek 密钥", text: $keyDraft)
+                Button("保存并启用") {
+                    environment.saveCloudKey(keyDraft)
+                    keyDraft = ""
+                }
+                if environment.cloudKeyPresent {
+                    Text("云端陪伴已启用")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Button("关闭云端陪伴", role: .destructive) {
+                        environment.clearCloudKey()
+                    }
+                } else {
+                    Text("当前使用本地模板回复")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             }
 
             if let notice = environment.startupNotice {

@@ -13,6 +13,8 @@ struct CompanionView: View {
         let id = UUID()
         let text: String
         let isUser: Bool
+        /// 非用户消息的来源说明；用户消息为 nil。
+        let layerLabel: String?
     }
 
     var body: some View {
@@ -20,7 +22,7 @@ struct CompanionView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 8) {
                     if messages.isEmpty {
-                        Text("跟日拱说点什么吧")
+                        Text(environment.cloudKeyPresent ? "直接问我今天怎么安排。" : "未配置密钥，先用本地模板陪你聊。")
                             .foregroundStyle(.secondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -51,22 +53,29 @@ struct CompanionView: View {
 
     @ViewBuilder
     private func bubble(for message: Message) -> some View {
-        Text(message.text)
-            .padding(10)
-            .background(
-                message.isUser
-                    ? Color.accentColor.opacity(0.15)
-                    : Color.secondary.opacity(0.12)
-            )
-            .clipShape(RoundedRectangle(cornerRadius: 10))
-            .frame(maxWidth: .infinity, alignment: message.isUser ? .trailing : .leading)
+        VStack(alignment: message.isUser ? .trailing : .leading, spacing: 2) {
+            Text(message.text)
+                .padding(10)
+                .background(
+                    message.isUser
+                        ? Color.accentColor.opacity(0.15)
+                        : Color.secondary.opacity(0.12)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+            if let layerLabel = message.layerLabel {
+                Text(layerLabel)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: message.isUser ? .trailing : .leading)
     }
 
     private func send() {
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !isSending else { return }
 
-        messages.append(Message(text: text, isUser: true))
+        messages.append(Message(text: text, isUser: true, layerLabel: nil))
         draft = ""
         isSending = true
 
@@ -74,7 +83,8 @@ struct CompanionView: View {
         let engine = environment.companion
         Task { @MainActor in
             let reply = await engine.reply(to: context, userMessage: text)
-            messages.append(Message(text: reply.text, isUser: false))
+            let label = reply.layer == .cloud ? "云端回复" : "本地模板回复"
+            messages.append(Message(text: reply.text, isUser: false, layerLabel: label))
             isSending = false
         }
     }

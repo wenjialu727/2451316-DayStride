@@ -11,8 +11,11 @@ public final class AppEnvironment {
     public let plans: any HabitPlanStore
     public let photos: any PhotoStore
     public let service: CheckInService
-    public let companion: CompanionEngine
+    public private(set) var companion: CompanionEngine
     public let bootstrapper: PlanBootstrapper
+
+    /// 本机钥匙串中是否存有非空的云端密钥。
+    public private(set) var cloudKeyPresent: Bool
 
     /// 初始化降级时给用户看的说明，正常为 nil。
     public private(set) var startupNotice: String?
@@ -55,8 +58,11 @@ public final class AppEnvironment {
         )
         self.companion = CompanionEngine(providers: [], fallback: TemplateFallbackProvider())
         self.bootstrapper = PlanBootstrapper(plans: bundle.plans)
+        let storedKey = KeychainSecretStore.load()
+        self.cloudKeyPresent = !(storedKey?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
         self.startupNotice = notice
         refresh()
+        rebuildCompanion(apiKey: storedKey)
     }
 
     private static func makeFileStores(baseDirectory: URL) -> StoreBundle? {
@@ -145,6 +151,39 @@ public final class AppEnvironment {
     /// 读取打卡照片字节；读取失败返回 nil，不抛错、不写提示。
     public func photoData(for filename: String) -> Data? {
         try? photos.load(filename: filename)
+    }
+
+    /// 保存并启用云端密钥；空输入等价于关闭云端陪伴。
+    public func saveCloudKey(_ raw: String) {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            clearCloudKey()
+            return
+        }
+        guard KeychainSecretStore.save(trimmed) else {
+            startupNotice = "密钥保存失败，请稍后再试"
+            return
+        }
+        cloudKeyPresent = true
+        rebuildCompanion(apiKey: trimmed)
+        startupNotice = "云端陪伴已启用"
+    }
+
+    /// 关闭云端陪伴：清除密钥并退回模板兜底。
+    public func clearCloudKey() {
+        _ = KeychainSecretStore.clear()
+        cloudKeyPresent = false
+        rebuildCompanion(apiKey: nil)
+        startupNotice = "已关闭云端陪伴"
+    }
+
+    /// 按当前密钥重建陪伴引擎；无密钥时保持 providers 为空，模板兜底不变。
+    private func rebuildCompanion(apiKey: String?) {
+        var providers: [any CompanionProvider] = []
+        if let apiKey, let provider = CloudProviderFactory.makeProvider(apiKey: apiKey) {
+            providers.append(provider)
+        }
+        companion = CompanionEngine(providers: providers, fallback: TemplateFallbackProvider())
     }
 
     /// 生成本周默认计划：写入成功的天数决定提示文案。
