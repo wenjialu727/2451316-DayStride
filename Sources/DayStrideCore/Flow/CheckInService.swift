@@ -45,7 +45,9 @@ public final class CheckInService: @unchecked Sendable {
             date: draft.date,
             text: draft.text,
             photoReference: savedPhoto?.filename,
-            category: draft.category
+            category: draft.category,
+            sceneTag: draft.sceneTag,
+            ocrExcerpt: draft.ocrExcerpt
         )
 
         do {

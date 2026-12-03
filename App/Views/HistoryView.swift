@@ -56,6 +56,11 @@ struct HistoryView: View {
                 Text(entry.text)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                if let summary = entry.observationSummary {
+                    Text(summary)
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                }
             }
             Spacer()
             if let name = entry.photoReference,

@@ -16,6 +16,7 @@ struct CheckInSheet: View {
     @State private var isLoadingPhoto = false
     @State private var photoError: String?
     @State private var sceneText: String?
+    @State private var sceneTag: String?
     @State private var ocrText: String?
     @State private var showCamera = false
 
@@ -102,7 +103,9 @@ struct CheckInSheet: View {
         environment.checkIn(
             unitId: unit.id,
             text: note.isEmpty ? "完成" : note,
-            photoData: photoData
+            photoData: photoData,
+            sceneTag: sceneTag,
+            ocrExcerpt: ocrText
         )
         dismiss()
     }
@@ -140,8 +143,10 @@ struct CheckInSheet: View {
 
         if let image = UIImage(data: jpeg),
            let insight = await PhotoSceneClassifier.insight(for: image) {
+            sceneTag = insight.tag
             sceneText = insight.headline
         } else {
+            sceneTag = nil
             sceneText = nil
         }
 

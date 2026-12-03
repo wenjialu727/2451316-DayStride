@@ -7,19 +7,39 @@ public struct CheckInHistoryEntry: Identifiable, Sendable, Equatable {
     public let text: String
     public let photoReference: String?
     public let checkedAt: Date
+    public let sceneTag: String?
+    public let ocrExcerpt: String?
 
     public init(
         id: UUID,
         subject: String,
         text: String,
         photoReference: String?,
-        checkedAt: Date
+        checkedAt: Date,
+        sceneTag: String? = nil,
+        ocrExcerpt: String? = nil
     ) {
         self.id = id
         self.subject = subject
         self.text = text
         self.photoReference = photoReference
         self.checkedAt = checkedAt
+        self.sceneTag = sceneTag
+        self.ocrExcerpt = ocrExcerpt
+    }
+
+    /// 给历史页一行小字用：场景与照片文字拼在一起，都没有时返回 nil。
+    public var observationSummary: String? {
+        switch (sceneTag, ocrExcerpt) {
+        case let (tag?, ocr?):
+            return "\(tag) · \(ocr)"
+        case let (tag?, nil):
+            return tag
+        case let (nil, ocr?):
+            return "照片文字 \(ocr)"
+        case (nil, nil):
+            return nil
+        }
     }
 }
 
@@ -67,7 +87,9 @@ public enum CheckInHistoryBuilder {
                         subject: units.first { $0.id == checkIn.habitId }?.subject ?? fallbackSubject,
                         text: checkIn.text,
                         photoReference: checkIn.photoReference,
-                        checkedAt: checkIn.date
+                        checkedAt: checkIn.date,
+                        sceneTag: checkIn.sceneTag,
+                        ocrExcerpt: checkIn.ocrExcerpt
                     )
                 }
             return CheckInHistoryDay(id: day, entries: entries)

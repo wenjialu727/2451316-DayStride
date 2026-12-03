@@ -180,7 +180,13 @@ public final class AppEnvironment {
     }
 
     /// 为某个计划单元打卡（可带说明与照片）；失败时给出中文提示。
-    public func checkIn(unitId: UUID, text: String = "完成", photoData: Data? = nil) {
+    public func checkIn(
+        unitId: UUID,
+        text: String = "完成",
+        photoData: Data? = nil,
+        sceneTag: String? = nil,
+        ocrExcerpt: String? = nil
+    ) {
         do {
             _ = try service.record(
                 CheckInDraft(
@@ -188,7 +194,9 @@ public final class AppEnvironment {
                     date: Date(),
                     text: text,
                     photoData: photoData,
-                    category: nil
+                    category: nil,
+                    sceneTag: sceneTag,
+                    ocrExcerpt: ocrExcerpt
                 )
             )
             refresh()
