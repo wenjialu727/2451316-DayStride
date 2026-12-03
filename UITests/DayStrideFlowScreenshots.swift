@@ -64,10 +64,15 @@ final class DayStrideFlowScreenshots: XCTestCase {
         sleep(1)
         capture("11-review")
 
-        // 6. 陪伴页：发一句，等回复
+        // 6. 设置页：云端陪伴入口与密钥输入
+        app.tabBars.buttons["设置"].tap()
+        sleep(1)
+        capture("12-settings")
+
+        // 7. 陪伴页：空态 → 发一句 → 等回复（键盘会盖住 tab 栏，放最后一步）
         app.tabBars.buttons["陪伴"].tap()
         sleep(1)
-        capture("12-companion-empty")
+        capture("13-companion-empty")
 
         let input = app.textFields["companion-input"].exists
             ? app.textFields["companion-input"]
@@ -76,12 +81,7 @@ final class DayStrideFlowScreenshots: XCTestCase {
         input.typeText("今天有点累")
         app.buttons["companion-send"].tap()
         sleep(3)
-        capture("13-companion-reply")
-
-        // 7. 设置页：云端陪伴入口与密钥输入
-        app.tabBars.buttons["设置"].tap()
-        sleep(1)
-        capture("14-settings")
+        capture("14-companion-reply")
     }
 
     private func capture(_ name: String) {
