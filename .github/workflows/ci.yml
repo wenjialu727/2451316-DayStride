@@ -9,6 +9,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  spec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install OpenSpec CLI
+        if: hashFiles('openspec/config.yaml') != ''
+        run: npm install -g @fission-ai/openspec@1.13.2
+      - name: Validate specs (strict)
+        if: hashFiles('openspec/config.yaml') != ''
+        run: openspec validate --all --strict
+
   swiftpm:
     runs-on: xcode-27
     steps:
