@@ -7,6 +7,15 @@ struct TodayView: View {
     @Environment(AppEnvironment.self) private var environment
 
     @State private var sheetUnit: HabitUnit?
+    @State private var showARRing = false
+
+    private var weekPlanned: Int {
+        environment.weekStats.reduce(0) { $0 + $1.plannedUnitCount }
+    }
+
+    private var weekCompleted: Int {
+        environment.weekStats.reduce(0) { $0 + $1.checkedInUnitCount }
+    }
 
     private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -41,6 +50,16 @@ struct TodayView: View {
                 }
             }
 
+            Section("本周进度（AR）") {
+                Button("用 AR 查看本周计划环") {
+                    showARRing = true
+                }
+                .disabled(weekPlanned == 0)
+                Text(weekPlanned == 0 ? "本周还没有计划，先生成默认计划" : "扫描桌面即可放置圆环")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
             Section("今日计划") {
                 if environment.todayItems.isEmpty {
                     Text("今天还没有计划")
@@ -61,6 +80,9 @@ struct TodayView: View {
         }
         .task {
             await environment.loadMotion()
+        }
+        .sheet(isPresented: $showARRing) {
+            WeeklyRingARView(planned: weekPlanned, completed: weekCompleted)
         }
     }
 

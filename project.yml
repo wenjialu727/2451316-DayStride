@@ -25,7 +25,7 @@ targets:
         CFBundleDisplayName: 日拱
         CFBundleShortVersionString: "0.1.0"
         CFBundleVersion: "1"
-        NSCameraUsageDescription: 用于拍摄打卡照片
+        NSCameraUsageDescription: 用于拍摄打卡照片与 AR 查看本周进度
         NSPhotoLibraryUsageDescription: 用于给打卡添加照片
         NSMotionUsageDescription: 读取今日步数与活动状态，让自律提醒贴合你的真实节奏。
     settings:
