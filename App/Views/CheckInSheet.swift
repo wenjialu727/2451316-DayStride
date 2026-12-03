@@ -16,6 +16,7 @@ struct CheckInSheet: View {
     @State private var isLoadingPhoto = false
     @State private var photoError: String?
     @State private var sceneText: String?
+    @State private var ocrText: String?
     @State private var showCamera = false
 
     var body: some View {
@@ -60,6 +61,12 @@ struct CheckInSheet: View {
 
                 if let sceneText {
                     Text(sceneText)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                if let ocrText {
+                    Text("照片文字：\(ocrText)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -136,6 +143,12 @@ struct CheckInSheet: View {
             sceneText = insight.headline
         } else {
             sceneText = nil
+        }
+
+        if let lines = try? await VisionTextRecognizer().recognizeLines(in: jpeg) {
+            ocrText = TextExcerptBuilder.excerpt(from: lines)
+        } else {
+            ocrText = nil
         }
     }
 }
