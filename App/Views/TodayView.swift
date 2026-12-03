@@ -1,9 +1,12 @@
 import DayStrideCore
 import SwiftUI
+import UIKit
 
 /// 今日：日期、完成进度与计划列表。
 struct TodayView: View {
     @Environment(AppEnvironment.self) private var environment
+
+    @State private var sheetUnit: HabitUnit?
 
     private static let dateFormatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -41,6 +44,9 @@ struct TodayView: View {
         .onAppear {
             environment.refresh()
         }
+        .sheet(item: $sheetUnit) { unit in
+            CheckInSheet(unit: unit)
+        }
     }
 
     @ViewBuilder
@@ -54,12 +60,21 @@ struct TodayView: View {
             }
             Spacer()
             if item.isCheckedIn {
+                if let name = item.photoFilename,
+                   let data = environment.photoData(for: name),
+                   let uiImage = UIImage(data: data) {
+                    Image(uiImage: uiImage)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 44, height: 44)
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                }
                 Text("已完成")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             } else {
                 Button("打卡") {
-                    environment.checkIn(unitId: item.unit.id)
+                    sheetUnit = item.unit
                 }
                 .buttonStyle(.borderedProminent)
             }

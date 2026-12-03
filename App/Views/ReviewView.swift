@@ -15,6 +15,9 @@ struct ReviewView: View {
                 Text(environment.weeklyReview?.headline ?? "本周还没有可复盘的计划")
                 Text("已连续打卡 \(environment.streakDays) 天")
                     .foregroundStyle(.secondary)
+                Text("打卡照片可在今日页查看缩略图")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
 
             Section("建议") {

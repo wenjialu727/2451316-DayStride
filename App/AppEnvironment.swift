@@ -124,15 +124,15 @@ public final class AppEnvironment {
         startupNotice = "已按本周复盘调整今日强度"
     }
 
-    /// 为某个计划单元打卡；失败时给出中文提示。
-    public func checkIn(unitId: UUID) {
+    /// 为某个计划单元打卡（可带说明与照片）；失败时给出中文提示。
+    public func checkIn(unitId: UUID, text: String = "完成", photoData: Data? = nil) {
         do {
             _ = try service.record(
                 CheckInDraft(
                     habitId: unitId,
                     date: Date(),
-                    text: "完成",
-                    photoData: nil,
+                    text: text,
+                    photoData: photoData,
                     category: nil
                 )
             )
@@ -140,6 +140,11 @@ public final class AppEnvironment {
         } catch {
             startupNotice = "打卡没有保存成功，请稍后再试"
         }
+    }
+
+    /// 读取打卡照片字节；读取失败返回 nil，不抛错、不写提示。
+    public func photoData(for filename: String) -> Data? {
+        try? photos.load(filename: filename)
     }
 
     /// 生成本周默认计划：写入成功的天数决定提示文案。
