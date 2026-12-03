@@ -72,8 +72,18 @@ struct TodayView: View {
             }
         }
         .navigationTitle("今日")
+        .daystrideMinimizingNavigationBar()
         .onAppear {
             environment.refresh()
+        }
+        .toolbar {
+            if #available(iOS 27.0, *) {
+                ToolbarOverflowMenu {
+                    Button("生成本周默认计划") {
+                        environment.bootstrapDefaultPlan()
+                    }
+                }
+            }
         }
         .sheet(item: $sheetUnit) { unit in
             CheckInSheet(unit: unit)

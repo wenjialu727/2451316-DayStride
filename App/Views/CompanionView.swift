@@ -1,5 +1,6 @@
 import DayStrideCore
 import SwiftUI
+import UIKit
 
 /// 陪伴：输入消息并显示模板兜底回复。
 struct CompanionView: View {
@@ -28,10 +29,16 @@ struct CompanionView: View {
                     }
                     ForEach(messages) { message in
                         bubble(for: message)
+                            .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                Button("复制") {
+                                    UIPasteboard.general.string = message.text
+                                }
+                            }
                     }
                 }
                 .padding()
             }
+            .daystrideSwipeActionsContainer()
 
             HStack(spacing: 8) {
                 TextField("说点什么", text: $draft)
