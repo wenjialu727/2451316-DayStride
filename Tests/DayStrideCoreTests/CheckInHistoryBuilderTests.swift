@@ -96,8 +96,9 @@ final class CheckInHistoryBuilderTests: XCTestCase {
 
         let entries = try XCTUnwrap(days.first).entries
         XCTAssertEqual(entries.count, 2)
-        XCTAssertEqual(entries[0].subject, CheckInHistoryBuilder.fallbackSubject)
-        XCTAssertEqual(entries[1].subject, "编译原理")
+        // entries[0] 是 21:00 那条（计划内，科目「编译原理」），entries[1] 是 10:00 那条（无计划，走占位）。
+        XCTAssertEqual(entries[0].subject, "编译原理")
+        XCTAssertEqual(entries[1].subject, CheckInHistoryBuilder.fallbackSubject)
     }
 
     // 5. limit 只保留最近几天
