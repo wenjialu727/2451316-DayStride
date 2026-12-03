@@ -26,10 +26,15 @@ final class StubProvider: CompanionProvider, @unchecked Sendable {
         self.delayNanoseconds = delayNanoseconds
     }
 
-    func respond(to context: CompanionContext, userMessage: String) async throws -> CompanionReply {
+    /// 同步加锁自增：NSLock 的 lock/unlock 标有 noasync，不能直接在异步方法里调用。
+    private func incrementCount() {
         lock.lock()
         count += 1
         lock.unlock()
+    }
+
+    func respond(to context: CompanionContext, userMessage: String) async throws -> CompanionReply {
+        incrementCount()
         if delayNanoseconds > 0 {
             try await Task.sleep(nanoseconds: delayNanoseconds)
         }
