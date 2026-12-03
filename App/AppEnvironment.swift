@@ -19,51 +19,72 @@ public final class AppEnvironment {
     public private(set) var todayTotal: Int = 0
     public private(set) var todayCheckedIn: Int = 0
 
+    private struct StoreBundle {
+        let checkIns: any CheckInStore
+        let plans: any HabitPlanStore
+        let photos: any PhotoStore
+    }
+
     public init() {
         let baseDirectory = FileManager.default
             .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("DayStride", isDirectory: true)
         try? FileManager.default.createDirectory(at: baseDirectory, withIntermediateDirectories: true)
 
+        let bundle: StoreBundle
         var notice: String?
-        let resolvedCheckIns: any CheckInStore
-        let resolvedPlans: any HabitPlanStore
-        let resolvedPhotos: any PhotoStore
 
-        do {
-            resolvedCheckIns = try JSONFileCheckInStore(
-                fileURL: baseDirectory.appendingPathComponent("check-ins.json")
-            )
-            resolvedPlans = try JSONFileHabitPlanStore(
-                fileURL: baseDirectory.appendingPathComponent("plans.json")
-            )
-            resolvedPhotos = try FilePhotoStore(
-                directory: baseDirectory.appendingPathComponent("photos", isDirectory: true)
-            )
-        } catch {
+        if let fileBundle = Self.makeFileStores(baseDirectory: baseDirectory) {
+            bundle = fileBundle
+        } else {
             notice = "本地存储初始化失败，本次数据仅存在内存中"
-            resolvedCheckIns = InMemoryCheckInStore()
-            resolvedPlans = InMemoryHabitPlanStore()
-            let temporaryPhotos = FileManager.default.temporaryDirectory
-                .appendingPathComponent("DayStridePhotos-\(UUID().uuidString)", isDirectory: true)
-            if let filePhotos = try? FilePhotoStore(directory: temporaryPhotos) {
-                resolvedPhotos = filePhotos
-            } else {
-                resolvedPhotos = InMemoryPhotoStore()
-            }
+            bundle = Self.makeMemoryStores()
         }
 
-        self.checkIns = resolvedCheckIns
-        self.plans = resolvedPlans
-        self.photos = resolvedPhotos
+        self.checkIns = bundle.checkIns
+        self.plans = bundle.plans
+        self.photos = bundle.photos
         self.service = CheckInService(
-            checkIns: resolvedCheckIns,
-            plans: resolvedPlans,
-            photos: resolvedPhotos
+            checkIns: bundle.checkIns,
+            plans: bundle.plans,
+            photos: bundle.photos
         )
         self.companion = CompanionEngine(providers: [], fallback: TemplateFallbackProvider())
         self.startupNotice = notice
         refresh()
+    }
+
+    private static func makeFileStores(baseDirectory: URL) -> StoreBundle? {
+        do {
+            let checkIns = try JSONFileCheckInStore(
+                fileURL: baseDirectory.appendingPathComponent("check-ins.json")
+            )
+            let plans = try JSONFileHabitPlanStore(
+                fileURL: baseDirectory.appendingPathComponent("plans.json")
+            )
+            let photos = try FilePhotoStore(
+                directory: baseDirectory.appendingPathComponent("photos", isDirectory: true)
+            )
+            return StoreBundle(checkIns: checkIns, plans: plans, photos: photos)
+        } catch {
+            return nil
+        }
+    }
+
+    private static func makeMemoryStores() -> StoreBundle {
+        let temporaryPhotos = FileManager.default.temporaryDirectory
+            .appendingPathComponent("DayStridePhotos-\(UUID().uuidString)", isDirectory: true)
+        let photos: any PhotoStore
+        if let filePhotos = try? FilePhotoStore(directory: temporaryPhotos) {
+            photos = filePhotos
+        } else {
+            photos = InMemoryPhotoStore()
+        }
+        return StoreBundle(
+            checkIns: InMemoryCheckInStore(),
+            plans: InMemoryHabitPlanStore(),
+            photos: photos
+        )
     }
 
     /// 重算今日概览与计数。
