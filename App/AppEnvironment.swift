@@ -160,6 +160,25 @@ public final class AppEnvironment {
         refresh()
     }
 
+    /// 组装历史页需要的按天计划，再交给 Core 整理成按天倒序的记录。
+    public func historyDays(limit: Int = CheckInHistoryBuilder.defaultLimit) -> [CheckInHistoryDay] {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        var plansByDay: [Date: [HabitUnit]] = [:]
+        for offset in 0..<limit {
+            guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else { continue }
+            if let units = plans.plan(forDay: day, calendar: calendar) {
+                plansByDay[day] = units
+            }
+        }
+        return CheckInHistoryBuilder.build(
+            checkIns: checkIns.allCheckIns(),
+            plansByDay: plansByDay,
+            calendar: calendar,
+            limit: limit
+        )
+    }
+
     /// 为某个计划单元打卡（可带说明与照片）；失败时给出中文提示。
     public func checkIn(unitId: UUID, text: String = "完成", photoData: Data? = nil) {
         do {

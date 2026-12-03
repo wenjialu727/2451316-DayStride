@@ -19,6 +19,13 @@ struct RootView: View {
             }
 
             NavigationStack {
+                HistoryView()
+            }
+            .tabItem {
+                Label("记录", systemImage: "clock.arrow.circlepath")
+            }
+
+            NavigationStack {
                 CompanionView()
             }
             .tabItem {
