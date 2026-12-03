@@ -24,9 +24,14 @@ public final class InMemoryHabitPlanStore: HabitPlanStore, @unchecked Sendable {
     }
 
     public func setPlan(_ units: [HabitUnit], forDay day: Date) {
+        setPlan(units, forDay: day, calendar: .current)
+    }
+
+    /// 键由调用方传入的 `calendar` 归一，避免建键与查询用不同时区。
+    public func setPlan(_ units: [HabitUnit], forDay day: Date, calendar: Calendar) {
         lock.lock()
         defer { lock.unlock() }
-        let key = Calendar.current.startOfDay(for: day)
+        let key = calendar.startOfDay(for: day)
         plans[key] = deduplicated(units)
     }
 
