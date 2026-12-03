@@ -27,6 +27,7 @@ targets:
         CFBundleVersion: "1"
         NSCameraUsageDescription: 用于拍摄打卡照片
         NSPhotoLibraryUsageDescription: 用于给打卡添加照片
+        NSMotionUsageDescription: 读取今日步数与活动状态，让自律提醒贴合你的真实节奏。
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.2451316.DayStride

@@ -13,6 +13,10 @@ public final class AppEnvironment {
     public let service: CheckInService
     public private(set) var companion: CompanionEngine
     public let bootstrapper: PlanBootstrapper
+    public let motion: any MotionProviding
+
+    /// 由运动快照折算出的今日摘要；读不到时为 nil。
+    public private(set) var motionSummary: MotionSummary?
 
     /// 本机钥匙串中是否存有非空的云端密钥。
     public private(set) var cloudKeyPresent: Bool
@@ -58,6 +62,7 @@ public final class AppEnvironment {
         )
         self.companion = CompanionEngine(providers: [], fallback: TemplateFallbackProvider())
         self.bootstrapper = PlanBootstrapper(plans: bundle.plans)
+        self.motion = CoreMotionProvider()
         let storedKey = KeychainSecretStore.load()
         self.cloudKeyPresent = !(storedKey?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
         self.startupNotice = notice
@@ -151,6 +156,12 @@ public final class AppEnvironment {
     /// 读取打卡照片字节；读取失败返回 nil，不抛错、不写提示。
     public func photoData(for filename: String) -> Data? {
         try? photos.load(filename: filename)
+    }
+
+    /// 读取今日运动快照并折算为摘要；读不到时摘要为 nil。
+    public func loadMotion() async {
+        let snapshot = await motion.todaySnapshot()
+        motionSummary = snapshot.map { MotionSummarizer.summarize($0) }
     }
 
     /// 保存并启用云端密钥；空输入等价于关闭云端陪伴。

@@ -29,6 +29,18 @@ struct TodayView: View {
                 }
             }
 
+            Section("今日活动") {
+                if let summary = environment.motionSummary {
+                    Text(summary.headline)
+                    Text(summary.activity.map { "设备判断：\($0.label)" } ?? "设备暂时判断不出活动类型")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text("这个设备暂时读不到步数")
+                        .foregroundStyle(.secondary)
+                }
+            }
+
             Section("今日计划") {
                 if environment.todayItems.isEmpty {
                     Text("今天还没有计划")
@@ -46,6 +58,9 @@ struct TodayView: View {
         }
         .sheet(item: $sheetUnit) { unit in
             CheckInSheet(unit: unit)
+        }
+        .task {
+            await environment.loadMotion()
         }
     }
 
