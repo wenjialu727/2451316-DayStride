@@ -44,3 +44,69 @@ jobs:
       - name: Build app (iOS Simulator)
         if: hashFiles('project.yml') != ''
         run: xcodebuild -project DayStride.xcodeproj -scheme DayStride -destination 'generic/platform=iOS Simulator' -configuration Debug CODE_SIGNING_ALLOWED=NO build
+
+  screenshots:
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        if: hashFiles('project.yml') != ''
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        if: hashFiles('project.yml') != ''
+        run: xcodegen generate
+      - name: Pick an available iPhone simulator
+        if: hashFiles('UITests/**') != ''
+        run: |
+          set -euo pipefail
+          SIM_ID=$(python3 - <<'PY'
+          import json, subprocess
+
+          raw = subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]).decode()
+          data = json.loads(raw)["devices"]
+          candidates = []
+          for runtime, devices in data.items():
+              if "iOS" not in runtime:
+                  continue
+              for device in devices:
+                  if device.get("isAvailable") and device["name"].startswith("iPhone"):
+                      candidates.append((runtime, device["udid"], device["name"]))
+          if not candidates:
+              raise SystemExit("no available iPhone simulator found")
+          for runtime, udid, name in candidates:
+              print(udid)
+              break
+          PY
+          )
+          echo "SIM_ID=$SIM_ID" >> "$GITHUB_ENV"
+      - name: Run UI journey and capture screenshots
+        if: hashFiles('UITests/**') != ''
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project DayStride.xcodeproj \
+            -scheme DayStride \
+            -destination "platform=iOS Simulator,id=$SIM_ID" \
+            -only-testing:DayStrideUITests/DayStrideFlowScreenshots/testCaptureAllFlows \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Export screenshot attachments
+        if: always() && hashFiles('UITests/**') != ''
+        run: |
+          mkdir -p screenshots
+          xcrun xcresulttool export attachments --path TestResults.xcresult --output-path screenshots || true
+          ls -la screenshots || true
+      - name: Upload screenshots
+        if: always() && hashFiles('UITests/**') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: daystride-ui-screenshots
+          path: screenshots
+          if-no-files-found: warn
+      - name: Upload xcresult bundle
+        if: always() && hashFiles('UITests/**') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: daystride-xcresult
+          path: TestResults.xcresult
+          if-no-files-found: warn

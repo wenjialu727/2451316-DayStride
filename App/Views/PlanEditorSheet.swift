@@ -39,7 +39,9 @@ struct PlanEditorSheet: View {
 
                 Section("新增一条") {
                     TextField("科目，例如 编译原理", text: $subject)
+                        .accessibilityIdentifier("plan-subject")
                     TextField("时段，留空为今天", text: $timeSlot)
+                        .accessibilityIdentifier("plan-timeslot")
                     Stepper("强度 \(intensity) 分钟", value: $intensity, in: 10...180, step: 10)
                     Button("加入今日计划") {
                         environment.addTodayUnit(
@@ -50,6 +52,7 @@ struct PlanEditorSheet: View {
                         subject = ""
                         timeSlot = ""
                     }
+                    .accessibilityIdentifier("plan-add")
                     .disabled(PlanEditing.sanitizedSubject(subject) == nil)
                 }
             }

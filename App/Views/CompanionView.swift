@@ -43,9 +43,11 @@ struct CompanionView: View {
             HStack(spacing: 8) {
                 TextField("说点什么", text: $draft)
                     .textFieldStyle(.roundedBorder)
+                    .accessibilityIdentifier("companion-input")
                 Button("发送") {
                     send()
                 }
+                .accessibilityIdentifier("companion-send")
                 .disabled(
                     isSending || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 )

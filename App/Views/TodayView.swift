@@ -56,6 +56,7 @@ struct TodayView: View {
                 Button("用 AR 查看本周计划环") {
                     showARRing = true
                 }
+                .accessibilityIdentifier("today-open-ar")
                 .disabled(weekPlanned == 0)
                 Text(weekPlanned == 0 ? "本周还没有计划，先生成默认计划" : "扫描桌面即可放置圆环")
                     .font(.caption)
@@ -78,6 +79,7 @@ struct TodayView: View {
                     Button("编辑") {
                         showPlanEditor = true
                     }
+                    .accessibilityIdentifier("today-edit-plan")
                     .font(.caption)
                 }
             }
@@ -136,6 +138,7 @@ struct TodayView: View {
                 Button("打卡") {
                     sheetUnit = item.unit
                 }
+                .accessibilityIdentifier("today-checkin")
                 .buttonStyle(.borderedProminent)
             }
         }

@@ -2,6 +2,8 @@ import ImageIO
 import UIKit
 
 /// 缩略图解码缓存：按「文件名 + 目标像素」键缓存，避免列表反复全图解码。
+/// 只在主线程使用：`NSCache` 非 Sendable，Swift 6 下静态持有必须隔离到主 actor。
+@MainActor
 enum PhotoThumbnailCache {
     private static let cache = NSCache<NSString, UIImage>()
 

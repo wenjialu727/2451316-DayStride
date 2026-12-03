@@ -35,6 +35,7 @@ struct CheckInSheet: View {
             Section {
                 TextField("写一句今天的感受（可选）", text: $note, axis: .vertical)
                     .lineLimit(2...4)
+                    .accessibilityIdentifier("checkin-note")
             }
 
             Section {
@@ -82,6 +83,7 @@ struct CheckInSheet: View {
                 Button("保存打卡") {
                     save()
                 }
+                .accessibilityIdentifier("checkin-save")
                 .disabled(isLoadingPhoto || (photoData == nil && pickerItem != nil))
             }
         }

@@ -34,3 +34,29 @@ targets:
         SWIFT_VERSION: "6.0"
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
+  DayStrideUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: DayStride
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.2451316.DayStrideUITests
+        SWIFT_VERSION: "6.0"
+        TEST_TARGET_NAME: DayStride
+        CODE_SIGN_STYLE: Automatic
+        TARGETED_DEVICE_FAMILY: "1"
+schemes:
+  DayStride:
+    build:
+      targets:
+        DayStride: all
+        DayStrideUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - DayStrideUITests

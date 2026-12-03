@@ -46,10 +46,13 @@ public final class AppEnvironment {
         let bundle: StoreBundle
         var notice: String?
 
-        if let fileBundle = Self.makeFileStores(baseDirectory: baseDirectory) {
+        let isUITest = ProcessInfo.processInfo.arguments.contains("--uitest-reset")
+        if !isUITest, let fileBundle = Self.makeFileStores(baseDirectory: baseDirectory) {
             bundle = fileBundle
         } else {
-            notice = "本地存储初始化失败，本次数据仅存在内存中"
+            if !isUITest {
+                notice = "本地存储初始化失败，本次数据仅存在内存中"
+            }
             bundle = Self.makeMemoryStores()
         }
 
@@ -69,6 +72,18 @@ public final class AppEnvironment {
         self.startupNotice = notice
         refresh()
         rebuildCompanion(apiKey: storedKey)
+
+        if ProcessInfo.processInfo.arguments.contains("--uitest-seed-plan") {
+            plans.setPlan(
+                [
+                    HabitUnit(subject: "编译原理", timeSlot: "上午", intensity: 60),
+                    HabitUnit(subject: "最优化", timeSlot: "下午", intensity: 30),
+                    HabitUnit(subject: "分布式系统", timeSlot: "晚上", intensity: 30)
+                ],
+                forDay: Date()
+            )
+            refresh()
+        }
     }
 
     private static func makeFileStores(baseDirectory: URL) -> StoreBundle? {
