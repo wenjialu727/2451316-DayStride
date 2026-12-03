@@ -8,6 +8,7 @@ struct TodayView: View {
 
     @State private var sheetUnit: HabitUnit?
     @State private var showARRing = false
+    @State private var showPlanEditor = false
 
     private var weekPlanned: Int {
         environment.weekStats.reduce(0) { $0 + $1.plannedUnitCount }
@@ -60,7 +61,7 @@ struct TodayView: View {
                     .foregroundStyle(.secondary)
             }
 
-            Section("今日计划") {
+            Section {
                 if environment.todayItems.isEmpty {
                     Text("今天还没有计划")
                         .foregroundStyle(.secondary)
@@ -68,6 +69,15 @@ struct TodayView: View {
                     ForEach(environment.todayItems, id: \.unit.id) { item in
                         row(for: item)
                     }
+                }
+            } header: {
+                HStack {
+                    Text("今日计划")
+                    Spacer()
+                    Button("编辑") {
+                        showPlanEditor = true
+                    }
+                    .font(.caption)
                 }
             }
         }
@@ -93,6 +103,9 @@ struct TodayView: View {
         }
         .sheet(isPresented: $showARRing) {
             WeeklyRingARView(planned: weekPlanned, completed: weekCompleted)
+        }
+        .sheet(isPresented: $showPlanEditor) {
+            PlanEditorSheet()
         }
     }
 

@@ -135,6 +135,31 @@ public final class AppEnvironment {
         startupNotice = "已按本周复盘调整今日强度"
     }
 
+    /// 给今日计划追加（或按 id 替换）一条单元；科目为空时不写、只给提示。
+    public func addTodayUnit(subject: String, timeSlot: String, intensity: Int) {
+        guard let subject = PlanEditing.sanitizedSubject(subject) else {
+            startupNotice = "先填写科目再加进计划"
+            return
+        }
+        let today = Date()
+        let unit = HabitUnit(
+            subject: subject,
+            timeSlot: PlanEditing.sanitizedTimeSlot(timeSlot),
+            intensity: PlanEditing.clampedIntensity(intensity)
+        )
+        let current = plans.plan(forDay: today) ?? []
+        plans.setPlan(PlanEditing.upserting(unit, into: current), forDay: today)
+        refresh()
+    }
+
+    /// 从今日计划里移除一条单元；只剩最后一条时也允许删空。
+    public func removeTodayUnit(id: UUID) {
+        let today = Date()
+        guard let current = plans.plan(forDay: today) else { return }
+        plans.setPlan(PlanEditing.removing(id: id, from: current), forDay: today)
+        refresh()
+    }
+
     /// 为某个计划单元打卡（可带说明与照片）；失败时给出中文提示。
     public func checkIn(unitId: UUID, text: String = "完成", photoData: Data? = nil) {
         do {
